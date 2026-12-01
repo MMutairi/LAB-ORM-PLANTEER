@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from .forms import CommentForm, PlantForm
-from .models import Plant
+from .models import Country, Plant
 from .utils import filter_and_paginate
 
 
@@ -109,9 +109,10 @@ def search(request):
             Q(name__icontains=query) |
             Q(about__icontains=query) |
             Q(category__icontains=query) |
-            Q(native_to__icontains=query)
+            Q(native_to__icontains=query) |
+            Q(countries__name__icontains=query)
 
-        )
+        ).distinct()
 
     context = filter_and_paginate(
         request,
@@ -161,11 +162,31 @@ def render_management_page(
 
     params = request.GET.urlencode()
 
+    country_choices = []
+
+    if form is not None and modal_action in {"add", "update"}:
+
+        selected_ids = {
+            str(pk)
+            for pk in (form["countries"].value() or [])
+        }
+
+        country_choices = [
+            {
+                "id": country.id,
+                "name": country.name,
+                "flag_url": country.flag.url if country.flag else "",
+                "selected": str(country.id) in selected_ids,
+            }
+            for country in Country.objects.all()
+        ]
+
     context.update({
         "query": query,
         "form": form,
         "modal_action": modal_action,
         "selected_plant": selected_plant,
+        "country_choices": country_choices,
         "manage_url": reverse("plants:manage_plants"),
         "list_url": get_management_url(request),
         "query_suffix": f"?{params}" if params else "",

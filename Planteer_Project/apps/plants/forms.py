@@ -3,7 +3,7 @@ from django.core.files.uploadedfile import UploadedFile
 
 from apps.validators import validate_person_name
 
-from .models import Comment, Plant
+from .models import Comment, Country, Plant
 
 
 class CommentForm(forms.ModelForm):
@@ -60,6 +60,7 @@ class PlantForm(forms.ModelForm):
             "used_for",
             "is_edible",
             "image",
+            "countries",
         ]
 
         labels = {  # noqa: RUF012
@@ -70,6 +71,7 @@ class PlantForm(forms.ModelForm):
             "used_for": "Used For",
             "is_edible": "Is Edible",
             "image": "Plant Image",
+            "countries": "Countries",
         }
 
         widgets = {  # noqa: RUF012
@@ -119,6 +121,9 @@ class PlantForm(forms.ModelForm):
                 "class": "form-control",
                 "accept": "image/jpeg,image/png,image/webp",
             }),
+            "countries": forms.CheckboxSelectMultiple(
+                attrs={"class": "form-check-input"}
+            ),
         }
 
     def clean_image(self):
@@ -146,3 +151,63 @@ class PlantForm(forms.ModelForm):
                 )
 
         return image
+
+class CountryForm(forms.ModelForm):
+
+    class Meta:
+        model = Country
+
+        fields = ["name", "flag"]
+
+        labels = {
+            "name": "Country Name",
+            "flag": "Country Flag",
+        }
+
+        widgets = {
+            "name": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Example: Saudi Arabia",
+                "maxlength": 80,
+                "data-trim": "",
+            }),
+
+            "flag": forms.FileInput(attrs={
+                "class": "form-control",
+                "accept": "image/png,image/jpeg,image/webp",
+            }),
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+
+        if Country.objects.filter(
+            name__iexact=name
+        ).exists():
+
+            raise forms.ValidationError(
+                "This country already exists."
+            )
+
+        return name
+
+    def clean_flag(self):
+        flag = self.cleaned_data["flag"]
+
+        if flag.size > 5 * 1024 * 1024:
+            raise forms.ValidationError(
+                "Flag image cannot exceed 5 MB."
+            )
+
+        image_format = getattr(
+            getattr(flag, "image", None),
+            "format",
+            None
+        )
+
+        if image_format not in {"PNG", "JPEG", "WEBP"}:
+            raise forms.ValidationError(
+                "Use a JPG, PNG or WEBP flag image."
+            )
+
+        return flag

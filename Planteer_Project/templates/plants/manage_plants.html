@@ -42,6 +42,14 @@
 
             </div>
 
+            {% for country_id in selected_country_ids %}
+
+                <input type="hidden"
+                       name="country"
+                       value="{{ country_id }}">
+
+            {% endfor %}
+
             {% for category in selected_categories %}
 
                 <input type="hidden"

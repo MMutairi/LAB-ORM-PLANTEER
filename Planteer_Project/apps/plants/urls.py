@@ -47,5 +47,4 @@ urlpatterns = [
         views.delete_plant,
         name="delete_plant"
     ),
-
 ]

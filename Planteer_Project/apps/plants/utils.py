@@ -1,6 +1,6 @@
 from django.core.paginator import Paginator
 
-from .models import Plant
+from .models import Country, Plant
 
 SORT_OPTIONS = {
     "newest": ("-created_at", "-id"),
@@ -16,6 +16,11 @@ def filter_and_paginate(request, plants, per_page=9):
     is_edible = request.GET.get("is_edible", "")
     sort = request.GET.get("sort", "newest")
 
+    selected_country_ids = [
+        int(value)
+        for value in request.GET.getlist("country")
+        if value.isdigit()
+    ]
 
     selected_categories = [
         category
@@ -23,12 +28,15 @@ def filter_and_paginate(request, plants, per_page=9):
         if category in Plant.Category.values
     ]
 
-
     if selected_categories:
         plants = plants.filter(
             category__in=selected_categories
         )
 
+    if selected_country_ids:
+        plants = plants.filter(
+            countries__id__in=selected_country_ids
+        )
 
     if is_edible == "yes":
         plants = plants.filter(is_edible=True)
@@ -43,16 +51,18 @@ def filter_and_paginate(request, plants, per_page=9):
     if sort not in SORT_OPTIONS:
         sort = "newest"
 
-    plants = plants.order_by(*SORT_OPTIONS[sort])
+    plants = plants.distinct().order_by(
+        *SORT_OPTIONS[sort]
+    )
 
 
     paginator = Paginator(plants, per_page)
 
-    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
 
-    page_obj = paginator.get_page(page_number)
-
-    page_range = paginator.get_elided_page_range( # type: ignore
+    page_range = paginator.get_elided_page_range(
         page_obj.number,
         on_each_side=2,
         on_ends=1
@@ -63,6 +73,8 @@ def filter_and_paginate(request, plants, per_page=9):
         "page_range": page_range,
         "categories": Plant.Category.choices,
         "selected_categories": selected_categories,
+        "countries": Country.objects.all(),
+        "selected_country_ids": selected_country_ids,
         "is_edible": is_edible,
         "sort": sort,
         "total_plants": paginator.count,

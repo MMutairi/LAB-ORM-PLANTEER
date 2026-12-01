@@ -4,7 +4,7 @@
 
     {% for field in form %}
 
-        {% if field.name != "is_edible" %}
+        {% if field.name != "is_edible" and field.name != "countries" %}
 
             <div class="contact-field
                 {% if field.name == 'name' or field.name == 'category' %}
@@ -57,6 +57,94 @@
         {% endif %}
 
     {% endfor %}
+
+    <div class="col-12">
+
+        <label class="form-label">
+            Native Countries
+        </label>
+
+        <div class="dropdown country-picker" data-country-picker>
+
+            <button
+                type="button"
+                class="btn btn-filter dropdown-toggle w-100 text-start"
+                data-bs-toggle="dropdown"
+                data-bs-auto-close="outside"
+                aria-expanded="false">
+
+                <span data-country-summary>
+                    Select countries...
+                </span>
+
+            </button>
+
+            <div class="dropdown-menu w-100 p-3">
+
+                <input
+                    type="search"
+                    class="form-control mb-3"
+                    placeholder="Search countries..."
+                    aria-label="Search countries"
+                    data-country-search>
+
+                <div class="country-picker-options">
+
+                    {% for country in country_choices %}
+
+                        <div class="form-check country-picker-option"
+                             data-country-option>
+
+                            <input
+                                type="checkbox"
+                                class="form-check-input"
+                                name="countries"
+                                value="{{ country.id }}"
+                                id="country-{{ country.id }}"
+                                data-country-name="{{ country.name }}"
+                                {% if country.selected %}checked{% endif %}>
+
+                            <label
+                                for="country-{{ country.id }}"
+                                class="form-check-label d-flex align-items-center gap-2">
+
+                                {% if country.flag_url %}
+
+                                    <img
+                                        src="{{ country.flag_url }}"
+                                        alt=""
+                                        class="country-picker-flag"
+                                        loading="lazy">
+
+                                {% endif %}
+
+                                {{ country.name }}
+
+                            </label>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="text-secondary-custom">
+                            No countries available yet.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% for error in form.countries.errors %}
+            <div class="field-error" role="alert">
+                {{ error }}
+            </div>
+        {% endfor %}
+
+    </div>
 
     <div class="col-12">
 

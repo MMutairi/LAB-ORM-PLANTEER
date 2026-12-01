@@ -5,6 +5,24 @@ from django.core.validators import (
 from django.db import models
 
 
+class Country(models.Model):
+
+    name = models.CharField(
+        max_length=80,
+        unique=True
+    )
+
+    flag = models.ImageField(
+        upload_to="countries/flags/"
+    )
+
+    class Meta:
+        ordering = ["name"]  # noqa: RUF012
+        verbose_name_plural = "Countries"
+
+    def __str__(self):
+        return self.name
+    
 class Plant(models.Model):
 
     class Category(models.TextChoices):
@@ -43,6 +61,12 @@ class Plant(models.Model):
         choices=Category.choices
     )
 
+    countries = models.ManyToManyField(
+        Country,
+        related_name="plants",
+        blank=True
+    )
+
     native_to = models.CharField(
         max_length=50,
         validators=[MinLengthValidator(3)]
@@ -54,7 +78,7 @@ class Plant(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["-created_at", "-id"]
+        ordering = ["-created_at", "-id"]  # noqa: RUF012
 
     def __str__(self):
         return self.name
@@ -84,7 +108,7 @@ class Comment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-created_at", "-id"]
+        ordering = ["-created_at", "-id"]  # noqa: RUF012
 
     def __str__(self):
         return f"{self.full_name} - {self.plant.name}"

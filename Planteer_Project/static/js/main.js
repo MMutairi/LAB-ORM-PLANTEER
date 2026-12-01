@@ -21,4 +21,34 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+    // Search countries inside the Filter dropdown
+
+    const countrySearch = document.querySelector(
+        "[data-country-filter-search]"
+    );
+
+    if (countrySearch) {
+
+        const options = document.querySelectorAll(
+            "[data-country-filter-option]"
+        );
+
+        countrySearch.addEventListener("input", function () {
+
+            const query = this.value.trim().toLowerCase();
+
+            options.forEach(option => {
+
+                const name = option.textContent
+                    .trim()
+                    .toLowerCase();
+
+                option.hidden = !name.includes(query);
+
+            });
+
+        });
+
+    }
+
 });

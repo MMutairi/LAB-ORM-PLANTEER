@@ -25,6 +25,71 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
     }
+
+    // Multiple-country selector
+
+    const countryPicker = document.querySelector(
+        "[data-country-picker]"
+    );
+
+    if (countryPicker) {
+
+        const searchInput = countryPicker.querySelector(
+            "[data-country-search]"
+        );
+
+        const summary = countryPicker.querySelector(
+            "[data-country-summary]"
+        );
+
+        const checkboxes = Array.from(
+            countryPicker.querySelectorAll(
+                'input[name="countries"]'
+            )
+        );
+
+        function updateCountrySummary() {
+
+            const selected = checkboxes
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.dataset.countryName);
+
+            summary.textContent = selected.length
+                ? `${selected.length} selected: ${selected.join(", ")}`
+                : "Select countries...";
+        }
+
+        searchInput.addEventListener("input", function () {
+
+            const search = this.value.trim().toLowerCase();
+
+            checkboxes.forEach(checkbox => {
+
+                const option = checkbox.closest(
+                    "[data-country-option]"
+                );
+
+                const name = checkbox.dataset.countryName
+                    .toLowerCase();
+
+                option.hidden = !name.includes(search);
+
+            });
+
+        });
+
+        checkboxes.forEach(checkbox => {
+
+            checkbox.addEventListener(
+                "change",
+                updateCountrySummary
+            );
+
+        });
+
+        updateCountrySummary();
+    }
+
     const imageInput = document.getElementById(
         "id_image"
     );

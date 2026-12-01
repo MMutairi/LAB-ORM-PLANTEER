@@ -47,7 +47,39 @@
 
                     <h3>Native to:</h3>
 
-                    <p>{{ plant.native_to }}</p>
+                    {% if plant.countries.exists %}
+
+                        <div class="native-countries">
+
+                            {% for country in plant.countries.all %}
+
+                                <a href="{% url 'plants:all_plants' %}?country={{ country.id }}"
+                                   class="country-link">
+
+                                    {% if country.flag %}
+
+                                        <img src="{{ country.flag.url }}"
+                                             alt="Flag of {{ country.name }}"
+                                             class="country-flag"
+                                             loading="lazy">
+
+                                    {% endif %}
+
+                                    <span>{{ country.name }}</span>
+
+                                    <i class="bi bi-arrow-up-right"></i>
+
+                                </a>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p>{{ plant.native_to }}</p>
+
+                    {% endif %}
 
                 </div>
 

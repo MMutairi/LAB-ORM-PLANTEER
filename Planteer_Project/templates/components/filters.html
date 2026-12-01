@@ -24,6 +24,52 @@
 
         <div class="dropdown-menu dropdown-menu-end filter-menu">
 
+            <h6>Native Countries</h6>
+
+            <input type="search"
+                   class="form-control mb-3"
+                   placeholder="Search countries..."
+                   aria-label="Search countries"
+                   data-country-filter-search>
+
+            <div class="country-filter-list">
+
+                {% for item in countries %}
+
+                    <div class="form-check country-filter-option"
+                         data-country-filter-option>
+
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="country"
+                               value="{{ item.id }}"
+                               id="filter-country-{{ item.id }}"
+                               {% if item.id in selected_country_ids %}
+                                   checked
+                               {% endif %}>
+
+                        <label for="filter-country-{{ item.id }}"
+                               class="form-check-label d-flex align-items-center gap-2">
+
+                            {% if item.flag %}
+                                <img src="{{ item.flag.url }}"
+                                     alt=""
+                                     class="country-filter-flag"
+                                     loading="lazy">
+                            {% endif %}
+
+                            <span>{{ item.name }}</span>
+
+                        </label>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <hr>
+
             <h6>Category</h6>
 
             {% for value, label in categories %}
@@ -109,8 +155,7 @@
 
             </button>
 
-            <a href="{{ manage_url|default:request.path }}{% querystring category=None is_edible=None page=None %}"
-               class="reset-filter">
+            <a href="{{ manage_url|default:request.path }}{% querystring country=None category=None is_edible=None page=None %}"               class="reset-filter">
 
                 Reset Filters
 
